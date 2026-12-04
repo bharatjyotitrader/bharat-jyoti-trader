@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BHARAT JYOTI TRADER | Billing & Stock</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#687386;--line:#e3e8f0;--brand:#174ea6;--soft:#eaf1ff;--green:#137547}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:#102b55;color:#fff;padding:22px 16px;text-align:center}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#d7e4ff;font-size:13px}
+main{max-width:950px;margin:18px auto;padding:0 12px 35px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+button{border:0;border-radius:9px;padding:11px 13px;font-weight:650;cursor:pointer;background:var(--soft);color:var(--brand)}
+button.primary{background:var(--brand);color:white}button.danger{background:#fff0f0;color:#b42318}.tab.active{background:var(--brand);color:white}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #14284a08}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#f6f8fc;padding:13px;border-radius:10px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:21px}
+.view{display:none}.view.active{display:block}.rowline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.muted{color:var(--muted);font-size:13px}.item{display:grid;grid-template-columns:minmax(0,1fr) 80px 100px 35px;gap:7px;align-items:end;margin:8px 0}.item button{padding:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}.right{text-align:right}.hidden{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.item{grid-template-columns:minmax(0,1fr) 58px 75px 30px;gap:4px}.item input{padding:8px 5px;font-size:12px}.tabs{grid-template-columns:repeat(3,1fr)}button{font-size:13px;padding:10px 8px}}
+@media print{body{background:white}header,.tabs,.no-print{display:none!important}main{margin:0;max-width:none}.view{display:none!important}#billing.view{display:block!important}.panel{box-shadow:none;border:0;padding:5px}.print-head{display:block!important}}
+</style>
+</head>
+<body>
+<header><h1>BHARAT JYOTI TRADER</h1><p>Madhepura, Bihar – 852115 · GST Not Registered</p></header>
+<main>
+<nav class="tabs no-print">
+<button class="tab active" data-view="dashboard">Dashboard</button><button class="tab" data-view="billing">Billing</button><button class="tab" data-view="stock">Stock</button>
+<button class="tab" data-view="purchase">Purchase</button><button class="tab" data-view="reports">Reports</button><button class="tab" data-view="backup">Backup</button>
+</nav>
+<section id="dashboard" class="view active">
+<div class="grid">
+<div class="metric"><small>आज की बिक्री</small><strong id="todaySale">₹0.00</strong></div>
+<div class="metric"><small>आज के बिल</small><strong id="todayCount">0</strong></div>
+<div class="metric"><small>कुल सामान</small><strong id="productCount">0</strong></div>
+<div class="metric"><small>कुल स्टॉक मात्रा</small><strong id="stockCount">0</strong></div>
+</div>
+<div class="panel" style="margin-top:13px"><h2>कम स्टॉक अलर्ट</h2><div id="alerts" class="muted">अभी कोई सामान नहीं।</div></div>
+<div class="panel"><h2>हाल के बिल</h2><div id="recent" class="muted">अभी कोई बिल नहीं।</div></div>
+</section>
+<section id="stock" class="view">
+<div class="panel"><h2>नया सामान जोड़ें</h2><div class="grid">
+<div><label>सामान का नाम</label><input id="pname" placeholder="जैसे चावल"></div>
+<div><label>शुरुआती मात्रा</label><input id="pqty" type="number" min="0" step="any"></div>
+<div><label>खरीद रेट (₹)</label><input id="pcost" type="number" min="0" step="any"></div>
+<div><label>बिक्री रेट (₹)</label><input id="psell" type="number" min="0" step="any"></div>
+<div><label>कम स्टॉक सीमा</label><input id="plimit" type="number" min="0" value="5"></div>
+</div><div class="actions"><button class="primary" id="addProduct">सामान सेव करें</button></div></div>
+<div class="panel"><h2>स्टॉक सूची</h2><input id="stockSearch" placeholder="सामान खोजें"><div id="stockList"></div></div>
+</section>
+<section id="purchase" class="view">
+<div class="panel"><h2>माल खरीद एंट्री</h2><div class="grid">
+<div><label>सामान</label><select id="buyProduct"></select></div><div><label>मात्रा</label><input id="buyQty" type="number" min="0.01" step="any" value="1"></div>
+<div><label>प्रति यूनिट खरीद रेट (₹)</label><input id="buyRate" type="number" min="0" step="any"></div>
+</div><p id="buyTotal" class="muted">कुल खरीद: ₹0.00</p><button class="primary" id="savePurchase">खरीद सेव करें</button></div>
+<div class="panel"><h2>खरीद रिकॉर्ड</h2><div id="purchaseList" class="muted">कोई खरीद नहीं।</div></div>
+</section>
+<section id="billing" class="view">
+<div class="panel"><div class="print-head" style="display:none;text-align:center"><h2>BHARAT JYOTI TRADER</h2><p>Madhepura, Bihar – 852115</p><b>CASH MEMO</b></div>
+<h2>नया बिल</h2><div class="grid">
+<div><label>बिल नंबर</label><input id="billNo"></div><div><label>तारीख</label><input id="billDate" type="date"></div>
+<div><label>ग्राहक का नाम</label><input id="customer" placeholder="ग्राहक का नाम"></div><div><label>मोबाइल नंबर</label><input id="phone" inputmode="numeric" placeholder="मोबाइल"></div>
+</div></div>
+<div class="panel no-print"><h2>सामान जोड़ें</h2><div class="grid"><div><label>सामान</label><select id="sellProduct"></select></div><div><label>मात्रा</label><input id="sellQty" type="number" min="0.01" step="any" value="1"></div></div><div class="actions"><button class="primary" id="addToBill">＋ सामान जोड़ें</button></div></div>
+<div class="panel"><h2>बिल की जानकारी</h2><div id="cartList" class="muted">कोई सामान नहीं जोड़ा गया।</div><div class="grid no-print" style="margin-top:12px"><div><label>डिस्काउंट (₹)</label><input id="discount" type="number" min="0" value="0"></div></div>
+<div class="rowline"><span>कुल सामान</span><b id="subtotal">₹0.00</b></div><div class="rowline"><span>डिस्काउंट</span><b id="discShow">₹0.00</b></div><div class="rowline"><b>कुल देय (GST नहीं)</b><b id="grand">₹0.00</b></div>
+<div class="actions no-print"><button class="primary" id="saveBill">बिल सेव करें और स्टॉक घटाएं</button><button id="printBill">प्रिंट / PDF</button></div></div>
+</section>
+<section id="reports" class="view">
+<div class="grid"><div class="metric"><small>कुल बिक्री</small><strong id="allSales">₹0</strong></div><div class="metric"><small>अनुमानित सकल लाभ</small><strong id="profit">₹0</strong></div><div class="metric"><small>कुल खरीद</small><strong id="allPurchase">₹0</strong></div><div class="metric"><small>कुल बिल</small><strong id="allBills">0</strong></div></div>
+<div class="panel" style="margin-top:13px"><h2>बिक्री रिकॉर्ड</h2><div id="salesList" class="muted">अभी कोई बिक्री नहीं।</div></div>
+</section>
+<section id="backup" class="view">
+<div class="panel"><h2>डेटा बैकअप</h2><p class="muted">रिकॉर्ड इसी ब्राउज़र में सेव होते हैं। समय-समय पर बैकअप डाउनलोड करें।</p><div class="actions"><button class="primary" id="export">बैकअप डाउनलोड करें</button><label style="display:inline-block">बैकअप वापस लोड करें<input id="import" type="file" accept=".json,application/json"></label></div></div>
+</section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),today=()=>new Date().toISOString().slice(0,10);
+let db={products:[],purchases:[],bills:[],next:1},cart=[];
+try{const d=JSON.parse(localStorage.getItem('bjt_data')||'null');if(d&&Array.isArray(d.products))db=d}catch(e){}
+const save=()=>{try{localStorage.setItem('bjt_data',JSON.stringify(db));return true}catch(e){alert('स्टोरेज उपलब्ध नहीं। बैकअप डाउनलोड करें।');return false}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===id));render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.view));
+function opts(){let o='<option value="">सामान चुनें</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)} (स्टॉक ${p.qty})</option>`).join('');$('sellProduct').innerHTML=o;$('buyProduct').innerHTML=o}
+function render(){
+ opts();let q=$('stockSearch').value.toLowerCase();
+ $('stockList').innerHTML=db.products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class="rowline"><span><b>${esc(p.name)}</b><br><small class="muted">खरीद ${money(p.cost)} · बिक्री ${money(p.sell)}</small></span><span class="right"><b>${p.qty}</b><br><button data-edit="${p.id}">रेट/सीमा बदलें</button></span></div>`).join('')||'<p class="muted">अभी सामान नहीं है।</p>';
+ $('stockList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{let p=db.products.find(x=>x.id===b.dataset.edit),c=prompt('खरीद रेट',p.cost);if(c===null)return;let s=prompt('बिक्री रेट',p.sell);if(s===null)return;let l=prompt('कम स्टॉक सीमा',p.limit);if(l===null)return;p.cost=Math.max(0,+c||0);p.sell=Math.max(0,+s||0);p.limit=Math.max(0,+l||0);save();render()});
+ $('todaySale').textContent=money(db.bills.filter(b=>b.date===today()).reduce((a,b)=>a+b.total,0));$('todayCount').textContent=db.bills.filter(b=>b.date===today()).length;
+ $('productCount').textContent=db.products.length;$('stockCount').textContent=db.products.reduce((a,p)=>a+p.qty,0);
+ let low=db.products.filter(p=>p.qty<=p.limit);$('alerts').innerHTML=low.length?low.map(p=>`<div class="rowline"><span>${esc(p.name)}</span><b>${p.qty} बाकी</b></div>`).join(''):'कोई कम स्टॉक अलर्ट नहीं।';
+ $('recent').innerHTML=db.bills.slice(-5).reverse().map(b=>`<div class="rowline"><span>${esc(b.no)} · ${esc(b.customer||'Cash')}</span><b>${money(b.total)}</b></div>`).join('')||'अभी कोई बिल नहीं।';
+ $('purchaseList').innerHTML=db.purchases.slice().reverse().map(p=>`<div class="rowline"><span>${esc(p.name)} · ${p.qty} × ${money(p.rate)}</span><b>${money(p.total)}</b></div>`).join('')||'कोई खरीद नहीं।';
+ $('allSales').textContent=money(db.bills.reduce((a,b)=>a+b.total,0));$('allPurchase').textContent=money(db.purchases.reduce((a,b)=>a+b.total,0));$('allBills').textContent=db.bills.length;
+ $('profit').textContent=money(db.bills.reduce((a,b)=>a+b.items.reduce((x,i)=>x+(i.sell-i.cost)*i.qty,0),0));
+ $('salesList').innerHTML=db.bills.slice().reverse().map(b=>`<div class="rowline"><span>${esc(b.no)} · ${esc(b.date)} · ${esc(b.customer||'Cash')}</span><b>${money(b.total)}</b></div>`).join('')||'अभी कोई बिक्री नहीं।';
+}
+$('addProduct').onclick=()=>{let name=$('pname').value.trim(),qty=+$('pqty').value,cost=+$('pcost').value,sell=+$('psell').value,limit=+$('plimit').value;if(!name||$('pqty').value===''||$('pcost').value===''||$('psell').value===''||![qty,cost,sell,limit].every(Number.isFinite)||Math.min(qty,cost,sell,limit)<0){alert('सभी जानकारी सही भरें');return}
+let p=db.products.find(x=>x.name.toLowerCase()===name.toLowerCase());if(p){if(!confirm('सामान मौजूद है। मात्रा जोड़ें और रेट अपडेट करें?'))return;p.qty+=qty;p.cost=cost;p.sell=sell;p.limit=limit}else db.products.push({id:'p'+Date.now(),name,qty,cost,sell,limit});save();['pname','pqty','pcost','psell'].forEach(k=>$(k).value='');render();alert('सामान सेव हो गया')};
+$('stockSearch').oninput=render;$('buyProduct').onchange=()=>{let p=db.products.find(x=>x.id===$('buyProduct').value);if(p)$('buyRate').value=p.cost;buyTotal()};function buyTotal(){$('buyTotal').textContent='कुल खरीद: '+money((+$('buyQty').value||0)*(+$('buyRate').value||0))}
+$('buyQty').oninput=buyTotal;$('buyRate').oninput=buyTotal;
+$('savePurchase').onclick=()=>{let p=db.products.find(x=>x.id===$('buyProduct').value),qty=+$('buyQty').value,rate=+$('buyRate').value;if(!p||!Number.isFinite(qty)||qty<=0||!Number.isFinite(rate)||rate<0){alert('सामान, मात्रा और रेट सही भरें');return}p.qty+=qty;p.cost=rate;db.purchases.push({date:today(),name:p.name,qty,rate,total:qty*rate});save();render();alert('खरीद सेव हुई और स्टॉक बढ़ा।')};
+$('billDate').value=today();function next(){return 'BJT-'+String(db.next).padStart(4,'0')}$('billNo').value=next();
+function calc(){let sub=cart.reduce((a,i)=>a+i.qty*i.sell,0),disc=Math.min(sub,Math.max(0,+$('discount').value||0));$('subtotal').textContent=money(sub);$('discShow').textContent=money(disc);$('grand').textContent=money(sub-disc);return{sub,disc,total:sub-disc}}
+function draw(){ $('cartList').innerHTML=cart.map((i,n)=>`<div class="rowline"><span>${esc(i.name)} · ${i.qty} × ${money(i.sell)}</span><span><b>${money(i.qty*i.sell)}</b> <button data-del="${n}">×</button></span></div>`).join('')||'कोई सामान नहीं जोड़ा गया।';$('cartList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);draw()});calc()}
+$('addToBill').onclick=()=>{let p=db.products.find(x=>x.id===$('sellProduct').value),qty=+$('sellQty').value;if(!p||!Number.isFinite(qty)||qty<=0){alert('सामान और मात्रा चुनें');return}let old=cart.find(i=>i.id===p.id);if(qty+(old?.qty||0)>p.qty){alert('स्टॉक कम है। उपलब्ध मात्रा: '+p.qty);return}if(old)old.qty+=qty;else cart.push({id:p.id,name:p.name,qty,sell:p.sell,cost:p.cost});draw()};
+$('discount').oninput=calc;
+$('saveBill').onclick=()=>{if(!cart.length){alert('पहले सामान जोड़ें');return}let c=calc(),no=$('billNo').value.trim();if(!no||db.bills.some(b=>b.no===no)){alert('बिल नंबर खाली या पहले से मौजूद है');return}for(let i of cart){let p=db.products.find(x=>x.id===i.id);if(!p||p.qty<i.qty){alert('स्टॉक पर्याप्त नहीं');return}}let b={no,date:$('billDate').value,customer:$('customer').value,phone:$('phone').value,items:cart.map(i=>({...i})),total:c.total,discount:c.disc};cart.forEach(i=>db.products.find(p=>p.id===i.id).qty-=i.qty);db.bills.push(b);db.next++;save();cart=[];draw();$('billNo').value=next();$('customer').value='';$('phone').value='';render();alert('बिल सेव हुआ। अब प्रिंट/PDF निकालें।')};
+$('printBill').onclick=()=>{if(!db.bills.length){alert('पहले बिल सेव करें');return}window.print()};
+$('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='bharat-jyoti-trader-backup.json';a.click();URL.revokeObjectURL(u)};
+$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.bills)||!Array.isArray(d.purchases))throw 0;if(!confirm('मौजूदा रिकॉर्ड की जगह बैकअप लोड करें?'))return;db=d;save();render();alert('बैकअप लोड हो गया')}catch(x){alert('गलत बैकअप फाइल')}e.target.value=''};
+render();draw();
+})();
+</script>
+</body></html>
